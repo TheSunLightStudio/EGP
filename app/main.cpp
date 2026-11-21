@@ -1,14 +1,8 @@
-#include "EGP/GLFW.hpp"
+#include <exception>
+#include <stdexcept>
 #include <iostream>
 int main() {
-  try {
-    EGP::GLFWWindow& window = EGP::GLFWWindow::getInstance(800, 600, "EGP");
-    while (!window.shouldClose()) {
-      window.pollEvents();
-    }
-  } catch (const std::exception& e) {
-    std::cerr << "Error: " << e.what() << std::endl;
-    return EXIT_FAILURE;
+  try {} catch (std::exception& error) {
+    std::cerr << "Exception: " << error.what() << std::endl;
   }
-  return EXIT_SUCCESS;
 }
