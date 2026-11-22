@@ -1,3 +1,3 @@
 #pragma once
+#include "Math.hpp"
 #include "View.hpp"
-#include "Renderer.hpp"

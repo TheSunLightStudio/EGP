@@ -2,6 +2,8 @@
 #include <concepts>
 
 namespace EGP::impl::window {
+///
+///
 template <typename T>
 concept WindowImpl = requires(T t) {
   { t.createImpl() } -> std::same_as<void>;

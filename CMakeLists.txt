@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD 23)
 include("cmake/package.cmake")
 include("cmake/collect_source.cmake")
 
+add_subdirectory(common)
 add_subdirectory(core)
 add_subdirectory(engine)
 add_subdirectory(ui)
