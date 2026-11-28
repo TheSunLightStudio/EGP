@@ -26,10 +26,10 @@ static VKAPI_ATTR vk::Bool32 VKAPI_CALL debugCallback(
 
 void EGP::VulkanRenderer::createInstance() {
   vk::ApplicationInfo appInfo{};
-  appInfo.setPApplicationName("Hello Triangle")
-      .setApplicationVersion(VK_MAKE_VERSION(1, 0, 0))
-      .setPEngineName("No Engine")
-      .setEngineVersion(VK_MAKE_VERSION(1, 0, 0))
+  appInfo.setPApplicationName("EGP")
+      .setApplicationVersion(VK_MAKE_API_VERSION(0, 0, 0, 1))
+      .setPEngineName("EGP")
+      .setEngineVersion(VK_MAKE_API_VERSION(0, 0, 0, 1))
       .setApiVersion(vk::ApiVersion13);
 
   // Get the required layers
@@ -39,7 +39,7 @@ void EGP::VulkanRenderer::createInstance() {
   }
 
   // Check if the required layers are supported by the Vulkan implementation.
-  auto layerProperties = m_context.enumerateInstanceLayerProperties();
+  auto layerProperties = context.enumerateInstanceLayerProperties();
   auto unsupportedLayerIt = std::ranges::find_if(
       requiredLayers, [&layerProperties](auto const& requiredLayer) {
         return std::ranges::none_of(
@@ -53,11 +53,11 @@ void EGP::VulkanRenderer::createInstance() {
   }
 
   // Get the required extensions.
-  auto requiredExtensions = m_getRequiredDeviceExtensions();
+  auto requiredExtensions = getRequiredDeviceExtensionsFunction();
 
   // Check if the required extensions are supported by the Vulkan
   // implementation.
-  auto extensionProperties = m_context.enumerateInstanceExtensionProperties();
+  auto extensionProperties = context.enumerateInstanceExtensionProperties();
   auto unsupportedPropertyIt = std::ranges::find_if(
       requiredExtensions,
       [&extensionProperties](auto const& requiredExtension) {
@@ -81,7 +81,7 @@ void EGP::VulkanRenderer::createInstance() {
           static_cast<uint32_t>(requiredExtensions.size()))
       .setPpEnabledExtensionNames(requiredExtensions.data());
 
-  m_instance = vk::raii::Instance(m_context, createInfo);
+  instance = vk::raii::Instance(context, createInfo);
 }
 
 void EGP::VulkanRenderer::setupDebugMessenger() {
@@ -99,13 +99,13 @@ void EGP::VulkanRenderer::setupDebugMessenger() {
       .setMessageType(messageTypeFlags)
       .setPfnUserCallback(&debugCallback);
 
-  m_debugMessenger =
-      m_instance.createDebugUtilsMessengerEXT(debugUtilsMessengerCreateInfoEXT);
+  debugMessenger =
+      instance.createDebugUtilsMessengerEXT(debugUtilsMessengerCreateInfoEXT);
 }
 
 void EGP::VulkanRenderer::pickPhysicalDevice() {
   std::vector<vk::raii::PhysicalDevice> physicalDevices =
-      m_instance.enumeratePhysicalDevices();
+      instance.enumeratePhysicalDevices();
   auto const devIter =
       std::ranges::find_if(physicalDevices, [&](auto const& physicalDevice) {
         return isDeviceSuitable(physicalDevice);
@@ -269,8 +269,6 @@ void EGP::VulkanRenderer::createImageViews() {
 }
 
 EGP::VulkanRenderer& EGP::VulkanRenderer::initContextImpl() {
-  createInstance();
-  setupDebugMessenger();
   createSurface();
   pickPhysicalDevice();
   createLogicalDevice();
@@ -280,7 +278,9 @@ EGP::VulkanRenderer& EGP::VulkanRenderer::initContextImpl() {
 }
 
 EGP::VulkanRenderer& EGP::VulkanRenderer::setSurfaceImpl(
-    vk::SurfaceKHR surface) {}
+    vk::SurfaceKHR surface) {
+  return *this;
+}
 
 vk::SurfaceFormatKHR EGP::VulkanRenderer::chooseSwapSurfaceFormat(
     const std::vector<vk::SurfaceFormatKHR>& availableFormats) {
@@ -301,7 +301,7 @@ vk::Extent2D EGP::VulkanRenderer::chooseSwapExtent(
       std::numeric_limits<uint32_t>::max()) {
     return capabilities.currentExtent;
   }
-  auto [width, height] = m_getFramebufferSize();
+  auto [width, height] = getFramebufferSizeFunction();
 
   return {std::clamp<uint32_t>(width, capabilities.minImageExtent.width,
                                capabilities.maxImageExtent.width),
@@ -330,4 +330,34 @@ uint32_t EGP::VulkanRenderer::chooseSwapMinImageCount(
     minImageCount = surfaceCapabilities.maxImageCount;
   }
   return minImageCount;
+}
+
+EGP::VulkanRenderer::VulkanRenderer(
+    std::function<std::pair<std::uint32_t, std::uint32_t>()> getFramebufferSize,
+    std::function<vk::SurfaceKHR()> getSurface) {
+  if (!instanceInitialized.load(std::memory_order_acquire)) {
+    throw std::runtime_error(
+        "VulkanRenderer instance must be initialized before creating an "
+        "instance of VulkanRenderer.\n"
+        "e.g. call VulkanRenderer::makeInstance function");
+  }
+  getFramebufferSizeFunction = std::move(getFramebufferSize);
+  getSurfaceFunction = std::move(getSurface);
+}
+
+void EGP::VulkanRenderer::makeInstance(
+    std::function<std::vector<char*>()> getRequiredDeviceExtensions) {
+  std::call_once(instanceInitFlag, [&getRequiredDeviceExtensions]() {
+    getRequiredDeviceExtensionsFunction =
+        std::move(getRequiredDeviceExtensions);
+    createInstance();
+    setupDebugMessenger();
+    instanceInitialized.store(true, std::memory_order_release);
+    ;
+  });
+}
+
+void EGP::VulkanRenderer::createSurface() {
+  vk::SurfaceKHR surface = getSurfaceFunction();
+  m_surface = vk::raii::SurfaceKHR(instance, surface);
 }

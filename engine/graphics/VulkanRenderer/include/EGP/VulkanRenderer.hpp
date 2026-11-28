@@ -4,12 +4,14 @@
 #include <EGP/Config.hpp>
 #include <EGP/Renderer.hpp>
 #include <algorithm>
+#include <atomic>
 #include <cstdlib>
 #include <cstring>
 #include <functional>
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -20,9 +22,9 @@ namespace EGP {
 
 class VulkanRenderer : public impl::renderer::Renderer {
  private:
-  vk::raii::Context m_context;
-  vk::raii::Instance m_instance = nullptr;
-  vk::raii::DebugUtilsMessengerEXT m_debugMessenger = nullptr;
+  static vk::raii::Context context;
+  static vk::raii::Instance instance;
+  static vk::raii::DebugUtilsMessengerEXT debugMessenger;
   vk::raii::SurfaceKHR m_surface = nullptr;
   vk::raii::PhysicalDevice m_physicalDevice = nullptr;
   vk::raii::Device m_device = nullptr;
@@ -33,14 +35,20 @@ class VulkanRenderer : public impl::renderer::Renderer {
   vk::Extent2D m_swapChainExtent;
   std::vector<vk::raii::ImageView> m_swapChainImageViews;
 
+  inline static std::once_flag instanceInitFlag;
+  inline static std::atomic<bool> instanceInitialized{false};
+
+  inline static std::function<std::vector<char*>()>
+      getRequiredDeviceExtensionsFunction;
+
  public:
-  std::function<std::vector<char*>()> m_getRequiredDeviceExtensions;
-  std::function<std::pair<std::uint32_t, std::uint32_t>()> m_getFramebufferSize;
-  std::function<vk::SurfaceKHR()> m_getSurface;
+  std::function<std::pair<std::uint32_t, std::uint32_t>()>
+      getFramebufferSizeFunction;
+  std::function<vk::SurfaceKHR()> getSurfaceFunction;
 
  private:
-  void createInstance();
-  void setupDebugMessenger();
+  static void createInstance();
+  static void setupDebugMessenger();
   void createSurface();
   void pickPhysicalDevice();
   void createLogicalDevice();
@@ -56,7 +64,15 @@ class VulkanRenderer : public impl::renderer::Renderer {
       vk::SurfaceCapabilitiesKHR const& surfaceCapabilities);
 
  public:
-  VulkanRenderer() = default;
+  /// \brief VulkanRenderer constructor
+  /// \param getFramebufferSize function to get framebuffer size
+  /// \param getSurface function to get Vulkan surface
+  ///
+  VulkanRenderer(std::function<std::pair<std::uint32_t, std::uint32_t>()>,
+                 std::function<vk::SurfaceKHR()>);
+
+  static void makeInstance(
+      std::function<std::vector<char*>()> getRequiredDeviceExtensions);
   VulkanRenderer(const VulkanRenderer&) = delete;
   VulkanRenderer& operator=(const VulkanRenderer&) = delete;
   VulkanRenderer(VulkanRenderer&&) noexcept = delete;
@@ -65,16 +81,9 @@ class VulkanRenderer : public impl::renderer::Renderer {
 
   VulkanRenderer& initContextImpl();
   VulkanRenderer& setSurfaceImpl(vk::SurfaceKHR surface);
-
-  VulkanRenderer& setRequiredDeviceExtensionsGetter(
-      std::function<std::vector<char*>()> getter) {
-    m_getRequiredDeviceExtensions = std::move(getter);
-    return *this;
-  }
-
   VulkanRenderer& setFramebufferSizeGetter(
       std::function<std::pair<std::uint32_t, std::uint32_t>()> getter) {
-    m_getFramebufferSize = std::move(getter);
+    getFramebufferSizeFunction = std::move(getter);
     return *this;
   }
 };
