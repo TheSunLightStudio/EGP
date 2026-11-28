@@ -297,32 +297,37 @@ vk::SurfaceFormatKHR EGP::VulkanRenderer::chooseSwapSurfaceFormat(
 
 vk::Extent2D EGP::VulkanRenderer::chooseSwapExtent(
     vk::SurfaceCapabilitiesKHR const& capabilities) {
-			if (capabilities.currentExtent.width != std::numeric_limits<uint32_t>::max())
-			{
-				return capabilities.currentExtent;
-			}
-			auto [width,height] = m_getFramebufferSize();
+  if (capabilities.currentExtent.width !=
+      std::numeric_limits<uint32_t>::max()) {
+    return capabilities.currentExtent;
+  }
+  auto [width, height] = m_getFramebufferSize();
 
-			return {
-			    std::clamp<uint32_t>(width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width),
-			    std::clamp<uint32_t>(height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height)};
-		}
+  return {std::clamp<uint32_t>(width, capabilities.minImageExtent.width,
+                               capabilities.maxImageExtent.width),
+          std::clamp<uint32_t>(height, capabilities.minImageExtent.height,
+                               capabilities.maxImageExtent.height)};
+}
 
 vk::PresentModeKHR EGP::VulkanRenderer::chooseSwapPresentMode(
     std::vector<vk::PresentModeKHR> const& availablePresentModes) {
-		assert(std::ranges::any_of(availablePresentModes, [](auto presentMode) { return presentMode == vk::PresentModeKHR::eFifo; }));
-		return std::ranges::any_of(availablePresentModes,
-		                           [](const vk::PresentModeKHR value) { return vk::PresentModeKHR::eMailbox == value; }) ?
-		           vk::PresentModeKHR::eMailbox :
-		           vk::PresentModeKHR::eFifo;
-	}
+  assert(std::ranges::any_of(availablePresentModes, [](auto presentMode) {
+    return presentMode == vk::PresentModeKHR::eFifo;
+  }));
+  return std::ranges::any_of(availablePresentModes,
+                             [](const vk::PresentModeKHR value) {
+                               return vk::PresentModeKHR::eMailbox == value;
+                             })
+             ? vk::PresentModeKHR::eMailbox
+             : vk::PresentModeKHR::eFifo;
+}
 
 uint32_t EGP::VulkanRenderer::chooseSwapMinImageCount(
     vk::SurfaceCapabilitiesKHR const& surfaceCapabilities) {
-		auto minImageCount = std::max(3u, surfaceCapabilities.minImageCount);
-		if ((0 < surfaceCapabilities.maxImageCount) && (surfaceCapabilities.maxImageCount < minImageCount))
-		{
-			minImageCount = surfaceCapabilities.maxImageCount;
-		}
-		return minImageCount;
-	}
+  auto minImageCount = std::max(3u, surfaceCapabilities.minImageCount);
+  if ((0 < surfaceCapabilities.maxImageCount) &&
+      (surfaceCapabilities.maxImageCount < minImageCount)) {
+    minImageCount = surfaceCapabilities.maxImageCount;
+  }
+  return minImageCount;
+}

@@ -50,8 +50,10 @@ class VulkanRenderer : public impl::renderer::Renderer {
   vk::Extent2D chooseSwapExtent(vk::SurfaceCapabilitiesKHR const& capabilities);
   static vk::SurfaceFormatKHR chooseSwapSurfaceFormat(
       const std::vector<vk::SurfaceFormatKHR>& availableFormats);
-  static vk::PresentModeKHR chooseSwapPresentMode(std::vector<vk::PresentModeKHR> const &availablePresentModes);
-  static uint32_t chooseSwapMinImageCount(vk::SurfaceCapabilitiesKHR const &surfaceCapabilities);
+  static vk::PresentModeKHR chooseSwapPresentMode(
+      std::vector<vk::PresentModeKHR> const& availablePresentModes);
+  static uint32_t chooseSwapMinImageCount(
+      vk::SurfaceCapabilitiesKHR const& surfaceCapabilities);
 
  public:
   VulkanRenderer() = default;

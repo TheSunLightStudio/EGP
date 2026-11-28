@@ -8,4 +8,4 @@ inline constexpr bool is_debug = false;
 inline constexpr bool is_debug = true;
 #endif
 
-}
+}  // namespace EGP::config

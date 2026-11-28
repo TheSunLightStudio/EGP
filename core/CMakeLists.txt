@@ -3,4 +3,3 @@ add_library(EGP_core INTERFACE ${EGP_CORE_SOURCE})
 add_library(EGP::core ALIAS EGP_core)
 
 target_include_directories(EGP_core INTERFACE include)
-target_link_libraries(EGP_core INTERFACE slang)

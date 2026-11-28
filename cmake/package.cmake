@@ -5,6 +5,11 @@ include(${CMAKE_CURRENT_LIST_DIR}/packages/sfml.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/packages/googletest.cmake)
 
 # 大型第三方库
-include(${CMAKE_CURRENT_LIST_DIR}/packages/slang.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/packages/vulkan.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/packages/opencv.cmake)
+
+# Graphics libraries
+include(${CMAKE_CURRENT_LIST_DIR}/packages/spirv_headers.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/spirv_tools.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/glslang.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/shaderc.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/vulkan.cmake)
