@@ -13,7 +13,7 @@ else()
 
     FetchContent_Declare(
         opencv
-        GIT_REPOSITORY ${EGP_GITHUB_URL}opencv/opencv.git
+        GIT_REPOSITORY https://github.com/opencv/opencv.git
         GIT_TAG 5.1.0
         GIT_SHALLOW TRUE
     )

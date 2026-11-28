@@ -4,13 +4,13 @@ add_library(EGP::Vulkan ALIAS EGP_Vulkan)
 if(NOT Vulkan_FOUND)
     FetchContent_Declare(
         Vulkan-Headers
-        GIT_REPOSITORY ${EGP_GITHUB_URL}KhronosGroup/Vulkan-Headers.git
+        GIT_REPOSITORY https://github.com/KhronosGroup/Vulkan-Headers.git
         GIT_TAG vulkan-sdk-1.4.363.0
         GIT_SHALLOW TRUE
     )
     FetchContent_Declare(
         Vulkan-Loader
-        GIT_REPOSITORY ${EGP_GITHUB_URL}KhronosGroup/Vulkan-Loader.git
+        GIT_REPOSITORY https://github.com/KhronosGroup/Vulkan-Loader.git
         GIT_TAG vulkan-sdk-1.4.363.0
         GIT_SHALLOW TRUE
     )

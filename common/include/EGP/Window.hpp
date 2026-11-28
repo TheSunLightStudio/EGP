@@ -5,12 +5,11 @@ namespace EGP::impl::window {
 ///
 ///
 template <typename T>
-concept WindowImpl = requires(T t) {
-  { t.createImpl() } -> std::same_as<void>;
-  { t.destroyImpl() } -> std::same_as<void>;
-  { t.pollEventsImpl() } -> std::same_as<void>;
-  { t.shouldCloseImpl() } -> std::same_as<bool>;
-  t.getNativeWindowHandleImpl();
+concept WindowImpl = requires(T window) {
+  { window.createImpl() } -> std::same_as<void>;
+  { window.pollEventsImpl() } -> std::same_as<void>;
+  { window.shouldCloseImpl() } -> std::same_as<bool>;
+  window.getNativeWindowHandleImpl();
 };
 
 class IWindow {
@@ -18,7 +17,6 @@ class IWindow {
   virtual ~IWindow() = default;
 
   virtual void create() = 0;
-  virtual void destroy() = 0;
   virtual void pollEvents() = 0;
   virtual bool shouldClose() const = 0;
 };
@@ -27,7 +25,6 @@ template <typename T>
 class WindowBase : public IWindow {
  protected:
   void create() override { static_cast<T*>(this)->createImpl(); }
-  void destroy() override { static_cast<T*>(this)->destroyImpl(); }
   void pollEvents() override { static_cast<T*>(this)->pollEventsImpl(); }
   bool shouldClose() const override {
     return static_cast<const T*>(this)->shouldCloseImpl();
