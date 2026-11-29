@@ -22,9 +22,9 @@ namespace EGP {
 
 class VulkanRenderer : public impl::renderer::Renderer {
  private:
-  static vk::raii::Context context;
-  static vk::raii::Instance instance;
-  static vk::raii::DebugUtilsMessengerEXT debugMessenger;
+  inline static vk::raii::Context context;
+  inline static vk::raii::Instance instance = nullptr;
+  inline static vk::raii::DebugUtilsMessengerEXT debugMessenger = nullptr;
   vk::raii::SurfaceKHR m_surface = nullptr;
   vk::raii::PhysicalDevice m_physicalDevice = nullptr;
   vk::raii::Device m_device = nullptr;

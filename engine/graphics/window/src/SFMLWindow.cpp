@@ -6,7 +6,7 @@ void SFMLWindow::createImpl() {
                             sf::Style::Default);
 }
 
-bool SFMLWindow::shouldCloseImpl() const {
+bool SFMLWindow::isOpenImpl() const {
   return m_window.has_value() ? m_window->isOpen() : true;
 }
 
@@ -32,5 +32,11 @@ VkSurfaceKHR EGP::window::SFMLWindow::createSurface(VkInstance instance) {
   }
   return surface;
 }
+
+EGP::window::SFMLWindow& EGP::window::SFMLWindow::setApplicationName(
+    std::string applicationName)  {
+      m_applicationName = std::move(applicationName);
+      return *this;
+    }
 
 }  // namespace EGP::window

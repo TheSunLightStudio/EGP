@@ -13,11 +13,16 @@ class SFMLWindow : public impl::window::WindowBase<SFMLWindow> {
 
  public:
   void createImpl();
+  bool isOpenImpl() const;
+  std::optional<sf::Event> pollEventImpl() { return m_window->pollEvent(); }
+  auto close() { m_window->close(); }
   VkSurfaceKHR createSurface(VkInstance instance);
   std::pair<uint32_t, uint32_t> getFramebufferSize();
-  bool shouldCloseImpl() const;
+
   auto getNativeWindowHandleImpl() const;
   ~SFMLWindow() = default;
+
+  SFMLWindow& setApplicationName(std::string applicationName);
 };
 
 }  // namespace EGP::window
