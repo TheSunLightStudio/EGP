@@ -38,7 +38,7 @@ class VulkanRenderer : public impl::renderer::Renderer {
   inline static std::once_flag instanceInitFlag;
   inline static std::atomic<bool> instanceInitialized{false};
 
-  inline static std::function<std::vector<char*>()>
+  inline static std::function<const std::vector<const char*>()>
       getRequiredDeviceExtensionsFunction;
 
  public:
@@ -68,11 +68,16 @@ class VulkanRenderer : public impl::renderer::Renderer {
   /// \param getFramebufferSize function to get framebuffer size
   /// \param getSurface function to get Vulkan surface
   ///
-  VulkanRenderer(std::function<std::pair<std::uint32_t, std::uint32_t>()>,
-                 std::function<vk::SurfaceKHR()>);
+  VulkanRenderer(std::function<std::pair<std::uint32_t, std::uint32_t>()>
+                     getFramebufferSize,
+                 std::function<vk::SurfaceKHR()> getSurface);
 
-  static void makeInstance(
-      std::function<std::vector<char*>()> getRequiredDeviceExtensions);
+  /// \brief Make VulkanRenderer instance
+  /// \param getRequiredDeviceExtensions function to get required device
+  /// extensions
+  ///
+  static void makeInstance(std::function<const std::vector<const char*>()>
+                               getRequiredDeviceExtensions);
   VulkanRenderer(const VulkanRenderer&) = delete;
   VulkanRenderer& operator=(const VulkanRenderer&) = delete;
   VulkanRenderer(VulkanRenderer&&) noexcept = delete;
@@ -85,6 +90,9 @@ class VulkanRenderer : public impl::renderer::Renderer {
       std::function<std::pair<std::uint32_t, std::uint32_t>()> getter) {
     getFramebufferSizeFunction = std::move(getter);
     return *this;
+  }
+  static VkInstance getVkInstance() {
+    return static_cast<VkInstance>(*instance);
   }
 };
 }  // namespace EGP

@@ -346,7 +346,8 @@ EGP::VulkanRenderer::VulkanRenderer(
 }
 
 void EGP::VulkanRenderer::makeInstance(
-    std::function<std::vector<char*>()> getRequiredDeviceExtensions) {
+    std::function<const std::vector<const char*>()>
+        getRequiredDeviceExtensions) {
   std::call_once(instanceInitFlag, [&getRequiredDeviceExtensions]() {
     getRequiredDeviceExtensionsFunction =
         std::move(getRequiredDeviceExtensions);
