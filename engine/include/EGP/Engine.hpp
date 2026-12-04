@@ -1,46 +1,31 @@
 #pragma once
 #include <EGP/Config.hpp>
+#include <EGP/KeyEvent.hpp>
 #include <EGP/SFMLWindow.hpp>
 #include <EGP/VulkanRenderer.hpp>
+#include <functional>
 #include <optional>
+#include <unordered_map>
+#include <vector>
 
 namespace EGP {
 class Engine {
+  using Callback = std::function<void()>;
   std::optional<window::SFMLWindow> m_window = std::nullopt;
   std::optional<VulkanRenderer> m_renderer = std::nullopt;
+  std::unordered_map<EGP::KeyEvent, std::vector<Callback>> m_viewportCallbacks;
+  std::unordered_map<EGP::KeyEvent, std::vector<Callback>> m_uiCallbacks;
+  bool is_ui_mode = true;  // UI模式，若为true，理应令系统支持CJK
+                           // IME及直接输入英文，反之触发Event。
 
  public:
-  Engine() {
-    VulkanRenderer::makeInstance([]() -> const std::vector<const char*> {
-      auto extensions = sf::Vulkan::getGraphicsRequiredInstanceExtensions();
-        if (EGP::config::is_debug) {
-          extensions.push_back(vk::EXTDebugUtilsExtensionName);
-        }
-        return extensions;
-    });
-    m_window.emplace();
-    m_window->create();
-    m_renderer.emplace(
-        [this]() -> std::pair<std::uint32_t, std::uint32_t> {
-          return m_window->getFramebufferSize();
-        },
-        [this]() -> vk::SurfaceKHR {
-          return m_window->createSurface(
-              static_cast<VkInstance>(m_renderer->getVkInstance()));
-        });
+  Engine();
+  void onViewportKeyPress(EGP::KeyEvent key, Callback callback) {
+    m_viewportCallbacks[key].push_back(std::move(callback));
   }
-
-  void loop() {
-    while (m_window->isOpen()) {
-      // Handle events
-      while (const std::optional<sf::Event> event = m_window->pollEvent()) {
-          if (event->is<sf::Event::Closed>()) {
-              m_window->close();
-          }
-      }
-
-      // Render frame
-    }
+  void onUIKeyPress(EGP::KeyEvent key, Callback callback) {
+    m_uiCallbacks[key].push_back(std::move(callback));
   }
+  void loop();
 };
 }  // namespace EGP

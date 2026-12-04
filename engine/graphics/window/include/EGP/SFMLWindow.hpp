@@ -1,5 +1,6 @@
 #pragma once
 #include <EGP/Window.hpp>
+#include <EGP/KeyEvent.hpp>
 #include <SFML/Window/VideoMode.hpp>
 #include <SFML/Window/Vulkan.hpp>
 #include <SFML/Window/WindowBase.hpp>
@@ -23,6 +24,8 @@ class SFMLWindow : public impl::window::WindowBase<SFMLWindow> {
   ~SFMLWindow() = default;
 
   SFMLWindow& setApplicationName(std::string applicationName);
+
+  static KeyEvent mapSFMLKeyToEGPKey(sf::Keyboard::Key key);
 };
 
 }  // namespace EGP::window
