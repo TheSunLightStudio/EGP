@@ -1,4 +1,5 @@
 #include <EGP/Engine.hpp>
+#include <type_traits>
 
 namespace EGP {
 Engine::Engine() {
@@ -19,40 +20,47 @@ Engine::Engine() {
         return m_window->createSurface(
             static_cast<VkInstance>(m_renderer->getVkInstance()));
       });
+  m_renderer->initContext();
 }
 
 void Engine::loop() {
   while (m_window.has_value() && m_window->isOpen()) {
-    while (const std::optional<sf::Event> event = m_window->pollEvent()) {
-      EGP::KeyEvent key{EGP::KeyEvent::Unknown};
+    while (const std::optional<EGP::Event> event = m_window->pollEvent()) {
+      std::visit(
+          [this](const auto& e) {
+            using T = std::decay_t<decltype(e)>;
+            if constexpr (std::is_same_v<T, EGP::WindowClosed>) {
+              m_window->close();
+            } else if constexpr (std::is_same_v<T, EGP::TextInput>) {
+              if (is_ui_mode) {
+                // TODO: 将 e.codepoint 传递给 UI 输入框组件
+              }
+            } else if constexpr (std::is_same_v<T, EGP::KeyPressed>) {
+              if (e.key != EGP::KeyCode::Unknown) {
+                dispatchKey(e.key);
+              }
+            }
+          },
+          *event);
+    }
+  }
+}
 
-      if (event->is<sf::Event::Closed>()) {
-        m_window->close();
-      } else if (const auto* textEntered =
-                     event->getIf<sf::Event::TextEntered>()) {
-        if (is_ui_mode) {
-          // TODO: 将 textEntered->unicode 传递给 UI 输入框组件
-        }
-      } else if (const auto* keyPress = event->getIf<sf::Event::KeyPressed>()) {
-        key = EGP::window::SFMLWindow::mapSFMLKeyToEGPKey(keyPress->code);
+void Engine::dispatchKey(EGP::KeyCode key) {
+  auto uiIt = m_uiCallbacks.find(key);
+  if (uiIt != m_uiCallbacks.end()) {
+    for (const auto& callback : uiIt->second) {
+      if (callback() == EventResult::Handled) {
+        return;
       }
+    }
+  }
 
-      if (key != EGP::KeyEvent::Unknown) {
-        if (!is_ui_mode) {  // 非UI模式时，触发
-          auto it = m_viewportCallbacks.find(key);
-          if (it != m_viewportCallbacks.end()) {
-            for (const auto& callback : it->second) {
-              callback();
-            }
-          }
-        } else {
-          auto it = m_uiCallbacks.find(key);
-          if (it != m_uiCallbacks.end()) {
-            for (const auto& callback : it->second) {
-              callback();
-            }
-          }
-        }
+  auto viewportIt = m_viewportCallbacks.find(key);
+  if (viewportIt != m_viewportCallbacks.end()) {
+    for (const auto& callback : viewportIt->second) {
+      if (callback() == EventResult::Handled) {
+        return;
       }
     }
   }

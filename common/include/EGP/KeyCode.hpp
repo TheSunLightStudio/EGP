@@ -1,6 +1,6 @@
 #pragma once
 namespace EGP {
-enum class KeyEvent {
+enum class KeyCode {
   Unknown = -1,
   A,
   B,

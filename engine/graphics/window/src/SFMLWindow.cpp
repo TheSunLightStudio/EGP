@@ -14,6 +14,33 @@ bool SFMLWindow::isOpenImpl() const {
   return m_window.has_value() ? m_window->isOpen() : false;
 }
 
+/// \brief 轮询并转换为 EGP 事件
+/// \return 如果存在事件返回对应的 EGP::Event，否则返回 std::nullopt
+std::optional<EGP::Event> SFMLWindow::pollEventImpl() {
+  const std::optional<sf::Event> event = m_window->pollEvent();
+  return event.has_value() ? mapSFMLEventToEGPEvent(*event) : std::nullopt;
+}
+
+/// \brief 将 SFML 事件映射到 EGP 事件
+/// \param event SFML 事件
+/// \return 对应的 EGP 事件，若不关心该事件则返回 std::nullopt
+std::optional<EGP::Event> SFMLWindow::mapSFMLEventToEGPEvent(
+    const sf::Event& event) {
+  if (event.is<sf::Event::Closed>()) {
+    return EGP::WindowClosed{};
+  }
+  if (const auto* resized = event.getIf<sf::Event::Resized>()) {
+    return EGP::WindowResized{resized->size.x, resized->size.y};
+  }
+  if (const auto* textEntered = event.getIf<sf::Event::TextEntered>()) {
+    return EGP::TextInput{static_cast<char32_t>(textEntered->unicode)};
+  }
+  if (const auto* keyPress = event.getIf<sf::Event::KeyPressed>()) {
+    return EGP::KeyPressed{mapSFMLKeyToEGPKey(keyPress->code), false};
+  }
+  return std::nullopt;
+}
+
 /// \brief 获取原生窗口句柄
 /// \return 原生窗口句柄
 auto SFMLWindow::getNativeWindowHandleImpl() const {
@@ -55,135 +82,135 @@ SFMLWindow& SFMLWindow::setApplicationName(std::string applicationName) {
 /// \brief 将 SFML 键映射到 EGP 键
 /// \param key SFML 键
 /// \return 对应的 EGP 键
-EGP::KeyEvent SFMLWindow::mapSFMLKeyToEGPKey(sf::Keyboard::Key key) {
+EGP::KeyCode SFMLWindow::mapSFMLKeyToEGPKey(sf::Keyboard::Key key) {
   switch (key) {
     // 字母键
     case sf::Keyboard::Key::A:
-      return EGP::KeyEvent::A;
+      return EGP::KeyCode::A;
     case sf::Keyboard::Key::B:
-      return EGP::KeyEvent::B;
+      return EGP::KeyCode::B;
     case sf::Keyboard::Key::C:
-      return EGP::KeyEvent::C;
+      return EGP::KeyCode::C;
     case sf::Keyboard::Key::D:
-      return EGP::KeyEvent::D;
+      return EGP::KeyCode::D;
     case sf::Keyboard::Key::E:
-      return EGP::KeyEvent::E;
+      return EGP::KeyCode::E;
     case sf::Keyboard::Key::F:
-      return EGP::KeyEvent::F;
+      return EGP::KeyCode::F;
     case sf::Keyboard::Key::G:
-      return EGP::KeyEvent::G;
+      return EGP::KeyCode::G;
     case sf::Keyboard::Key::H:
-      return EGP::KeyEvent::H;
+      return EGP::KeyCode::H;
     case sf::Keyboard::Key::I:
-      return EGP::KeyEvent::I;
+      return EGP::KeyCode::I;
     case sf::Keyboard::Key::J:
-      return EGP::KeyEvent::J;
+      return EGP::KeyCode::J;
     case sf::Keyboard::Key::K:
-      return EGP::KeyEvent::K;
+      return EGP::KeyCode::K;
     case sf::Keyboard::Key::L:
-      return EGP::KeyEvent::L;
+      return EGP::KeyCode::L;
     case sf::Keyboard::Key::M:
-      return EGP::KeyEvent::M;
+      return EGP::KeyCode::M;
     case sf::Keyboard::Key::N:
-      return EGP::KeyEvent::N;
+      return EGP::KeyCode::N;
     case sf::Keyboard::Key::O:
-      return EGP::KeyEvent::O;
+      return EGP::KeyCode::O;
     case sf::Keyboard::Key::P:
-      return EGP::KeyEvent::P;
+      return EGP::KeyCode::P;
     case sf::Keyboard::Key::Q:
-      return EGP::KeyEvent::Q;
+      return EGP::KeyCode::Q;
     case sf::Keyboard::Key::R:
-      return EGP::KeyEvent::R;
+      return EGP::KeyCode::R;
     case sf::Keyboard::Key::S:
-      return EGP::KeyEvent::S;
+      return EGP::KeyCode::S;
     case sf::Keyboard::Key::T:
-      return EGP::KeyEvent::T;
+      return EGP::KeyCode::T;
     case sf::Keyboard::Key::U:
-      return EGP::KeyEvent::U;
+      return EGP::KeyCode::U;
     case sf::Keyboard::Key::V:
-      return EGP::KeyEvent::V;
+      return EGP::KeyCode::V;
     case sf::Keyboard::Key::W:
-      return EGP::KeyEvent::W;
+      return EGP::KeyCode::W;
     case sf::Keyboard::Key::X:
-      return EGP::KeyEvent::X;
+      return EGP::KeyCode::X;
     case sf::Keyboard::Key::Y:
-      return EGP::KeyEvent::Y;
+      return EGP::KeyCode::Y;
     case sf::Keyboard::Key::Z:
-      return EGP::KeyEvent::Z;
+      return EGP::KeyCode::Z;
 
     // 数字键
     case sf::Keyboard::Key::Num0:
-      return EGP::KeyEvent::Num0;
+      return EGP::KeyCode::Num0;
     case sf::Keyboard::Key::Num1:
-      return EGP::KeyEvent::Num1;
+      return EGP::KeyCode::Num1;
     case sf::Keyboard::Key::Num2:
-      return EGP::KeyEvent::Num2;
+      return EGP::KeyCode::Num2;
     case sf::Keyboard::Key::Num3:
-      return EGP::KeyEvent::Num3;
+      return EGP::KeyCode::Num3;
     case sf::Keyboard::Key::Num4:
-      return EGP::KeyEvent::Num4;
+      return EGP::KeyCode::Num4;
     case sf::Keyboard::Key::Num5:
-      return EGP::KeyEvent::Num5;
+      return EGP::KeyCode::Num5;
     case sf::Keyboard::Key::Num6:
-      return EGP::KeyEvent::Num6;
+      return EGP::KeyCode::Num6;
     case sf::Keyboard::Key::Num7:
-      return EGP::KeyEvent::Num7;
+      return EGP::KeyCode::Num7;
     case sf::Keyboard::Key::Num8:
-      return EGP::KeyEvent::Num8;
+      return EGP::KeyCode::Num8;
     case sf::Keyboard::Key::Num9:
-      return EGP::KeyEvent::Num9;
+      return EGP::KeyCode::Num9;
 
     // 功能键与特殊键
     case sf::Keyboard::Key::Escape:
-      return EGP::KeyEvent::Escape;
+      return EGP::KeyCode::Escape;
     case sf::Keyboard::Key::Space:
-      return EGP::KeyEvent::Space;
+      return EGP::KeyCode::Space;
     case sf::Keyboard::Key::Enter:
-      return EGP::KeyEvent::Enter;
+      return EGP::KeyCode::Enter;
     case sf::Keyboard::Key::Backspace:
-      return EGP::KeyEvent::Backspace;
+      return EGP::KeyCode::Backspace;
     case sf::Keyboard::Key::Tab:
-      return EGP::KeyEvent::Tab;
+      return EGP::KeyCode::Tab;
 
     // 方向键
     case sf::Keyboard::Key::Left:
-      return EGP::KeyEvent::Left;
+      return EGP::KeyCode::Left;
     case sf::Keyboard::Key::Right:
-      return EGP::KeyEvent::Right;
+      return EGP::KeyCode::Right;
     case sf::Keyboard::Key::Up:
-      return EGP::KeyEvent::Up;
+      return EGP::KeyCode::Up;
     case sf::Keyboard::Key::Down:
-      return EGP::KeyEvent::Down;
+      return EGP::KeyCode::Down;
 
     // F1-F12
     case sf::Keyboard::Key::F1:
-      return EGP::KeyEvent::F1;
+      return EGP::KeyCode::F1;
     case sf::Keyboard::Key::F2:
-      return EGP::KeyEvent::F2;
+      return EGP::KeyCode::F2;
     case sf::Keyboard::Key::F3:
-      return EGP::KeyEvent::F3;
+      return EGP::KeyCode::F3;
     case sf::Keyboard::Key::F4:
-      return EGP::KeyEvent::F4;
+      return EGP::KeyCode::F4;
     case sf::Keyboard::Key::F5:
-      return EGP::KeyEvent::F5;
+      return EGP::KeyCode::F5;
     case sf::Keyboard::Key::F6:
-      return EGP::KeyEvent::F6;
+      return EGP::KeyCode::F6;
     case sf::Keyboard::Key::F7:
-      return EGP::KeyEvent::F7;
+      return EGP::KeyCode::F7;
     case sf::Keyboard::Key::F8:
-      return EGP::KeyEvent::F8;
+      return EGP::KeyCode::F8;
     case sf::Keyboard::Key::F9:
-      return EGP::KeyEvent::F9;
+      return EGP::KeyCode::F9;
     case sf::Keyboard::Key::F10:
-      return EGP::KeyEvent::F10;
+      return EGP::KeyCode::F10;
     case sf::Keyboard::Key::F11:
-      return EGP::KeyEvent::F11;
+      return EGP::KeyCode::F11;
     case sf::Keyboard::Key::F12:
-      return EGP::KeyEvent::F12;
+      return EGP::KeyCode::F12;
 
     // 默认情况
     default:
-      return EGP::KeyEvent::Unknown;
+      return EGP::KeyCode::Unknown;
   }
 }
 

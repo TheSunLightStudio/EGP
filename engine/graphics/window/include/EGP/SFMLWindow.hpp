@@ -1,6 +1,8 @@
 #pragma once
 #include <EGP/Window.hpp>
-#include <EGP/KeyEvent.hpp>
+#include <EGP/KeyCode.hpp>
+#include <EGP/Event.hpp>
+#include <SFML/Window/Event.hpp>
 #include <SFML/Window/VideoMode.hpp>
 #include <SFML/Window/Vulkan.hpp>
 #include <SFML/Window/WindowBase.hpp>
@@ -15,7 +17,7 @@ class SFMLWindow : public impl::window::WindowBase<SFMLWindow> {
  public:
   void createImpl();
   bool isOpenImpl() const;
-  std::optional<sf::Event> pollEventImpl() { return m_window->pollEvent(); }
+  std::optional<EGP::Event> pollEventImpl();
   auto close() { m_window->close(); }
   VkSurfaceKHR createSurface(VkInstance instance);
   std::pair<uint32_t, uint32_t> getFramebufferSize();
@@ -25,7 +27,9 @@ class SFMLWindow : public impl::window::WindowBase<SFMLWindow> {
 
   SFMLWindow& setApplicationName(std::string applicationName);
 
-  static KeyEvent mapSFMLKeyToEGPKey(sf::Keyboard::Key key);
+  static KeyCode mapSFMLKeyToEGPKey(sf::Keyboard::Key key);
+  static std::optional<EGP::Event> mapSFMLEventToEGPEvent(
+      const sf::Event& event);
 };
 
 }  // namespace EGP::window
