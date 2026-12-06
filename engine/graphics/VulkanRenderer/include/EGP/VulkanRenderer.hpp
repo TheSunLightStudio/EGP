@@ -21,6 +21,8 @@
 namespace EGP {
 
 class VulkanRenderer : public impl::renderer::Renderer {
+  friend class Renderer;
+
  private:
   inline static vk::raii::Context context;
   inline static vk::raii::Instance instance = nullptr;
@@ -40,6 +42,9 @@ class VulkanRenderer : public impl::renderer::Renderer {
 
   inline static std::function<const std::vector<const char*>()>
       getRequiredDeviceExtensionsFunction;
+
+  VulkanRenderer& initContextImpl();
+  VulkanRenderer& setSurfaceImpl(vk::SurfaceKHR surface);
 
  public:
   std::function<std::pair<std::uint32_t, std::uint32_t>()>
@@ -64,16 +69,16 @@ class VulkanRenderer : public impl::renderer::Renderer {
       vk::SurfaceCapabilitiesKHR const& surfaceCapabilities);
 
  public:
-  /// \brief VulkanRenderer constructor
-  /// \param getFramebufferSize function to get framebuffer size
-  /// \param getSurface function to get Vulkan surface
+  /// @brief VulkanRenderer constructor
+  /// @param getFramebufferSize function to get framebuffer size
+  /// @param getSurface function to get Vulkan surface
   ///
   VulkanRenderer(std::function<std::pair<std::uint32_t, std::uint32_t>()>
                      getFramebufferSize,
                  std::function<vk::SurfaceKHR()> getSurface);
 
-  /// \brief Make VulkanRenderer instance
-  /// \param getRequiredDeviceExtensions function to get required device
+  /// @brief Make VulkanRenderer instance
+  /// @param getRequiredDeviceExtensions function to get required device
   /// extensions
   ///
   static void makeInstance(std::function<const std::vector<const char*>()>
@@ -84,8 +89,6 @@ class VulkanRenderer : public impl::renderer::Renderer {
   VulkanRenderer& operator=(const VulkanRenderer&&) noexcept = delete;
   ~VulkanRenderer() = default;
 
-  VulkanRenderer& initContextImpl();
-  VulkanRenderer& setSurfaceImpl(vk::SurfaceKHR surface);
   VulkanRenderer& setFramebufferSizeGetter(
       std::function<std::pair<std::uint32_t, std::uint32_t>()> getter) {
     getFramebufferSizeFunction = std::move(getter);

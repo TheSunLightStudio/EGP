@@ -65,4 +65,5 @@ void Engine::dispatchKey(EGP::KeyCode key) {
     }
   }
 }
+
 }  // namespace EGP

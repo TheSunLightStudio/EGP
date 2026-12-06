@@ -1,6 +1,7 @@
 #include <exception>
 #include <iostream>
 #include <stdexcept>
+#include <cstdlib>
 #include <EGP/Engine.hpp>
 #include <EGP/KeyCode.hpp>
 int main() {
@@ -18,4 +19,5 @@ int main() {
   } catch (std::exception& error) {
     std::cerr << "Exception: " << error.what() << std::endl;
   }
+  return EXIT_SUCCESS;
 }
