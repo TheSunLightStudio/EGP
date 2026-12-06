@@ -1,14 +1,23 @@
-#include "EGP/GLFW.hpp"
+#include <exception>
 #include <iostream>
+#include <stdexcept>
+#include <cstdlib>
+#include <EGP/Engine.hpp>
+#include <EGP/KeyCode.hpp>
 int main() {
   try {
-    EGP::GLFWWindow& window = EGP::GLFWWindow::getInstance(800, 600, "EGP");
-    while (!window.shouldClose()) {
-      window.pollEvents();
-    }
-  } catch (const std::exception& e) {
-    std::cerr << "Error: " << e.what() << std::endl;
-    return EXIT_FAILURE;
+    EGP::Engine engine;
+    engine.onUIKeyPress(EGP::KeyCode::A,[&]() -> EGP::EventResult {
+      std::cout << "A key pressed in UI mode." << std::endl;
+      return EGP::EventResult::Handled;
+    });
+    engine.onUIKeyPress(EGP::KeyCode::B,[&]() -> EGP::EventResult {
+      std::cout << "B key pressed in UI mode." << std::endl;
+      return EGP::EventResult::Handled;
+    });
+    engine.loop();
+  } catch (std::exception& error) {
+    std::cerr << "Exception: " << error.what() << std::endl;
   }
   return EXIT_SUCCESS;
 }

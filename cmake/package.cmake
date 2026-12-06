@@ -1,19 +1,17 @@
 include(FetchContent)
 
-FetchContent_Declare(
-    glfw
-    GIT_REPOSITORY https://github.com/glfw/glfw.git
-    GIT_TAG 3.5.1
-    GIT_SHALLOW TRUE
-)
+include(${CMAKE_CURRENT_LIST_DIR}/config.cmake)
 
-FetchContent_Declare(
-    googletest
-    GIT_REPOSITORY https://github.com/google/googletest.git
-    GIT_TAG v1.18.0
-    GIT_SHALLOW TRUE
-)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/nlohmann_json.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/sfml.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/googletest.cmake)
 
-FetchContent_MakeAvailable(glfw googletest)
+# 大型第三方库
+include(${CMAKE_CURRENT_LIST_DIR}/packages/opencv.cmake)
 
-find_package(Vulkan REQUIRED)
+# Graphics libraries
+include(${CMAKE_CURRENT_LIST_DIR}/packages/spirv_headers.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/spirv_tools.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/glslang.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/shaderc.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/packages/vulkan.cmake)
